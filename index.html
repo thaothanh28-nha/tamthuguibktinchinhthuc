@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tâm Thư Gửi BKTin</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #e3f2fd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+        }
+        .slider-container {
+            width: 100%;
+            max-width: 850px;
+            height: 600px;
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(13, 71, 161, 0.15);
+            position: relative;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        /* Giao diện máy tính: Đẩy lệch container sang trái để nhường chỗ cho khung nhạc bên phải */
+        @media screen and (min-width: 1250px) {
+            body {
+                padding-right: 400px;
+            }
+        }
+        .slider-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .slide {
+            width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+            padding: 40px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            background: linear-gradient(135deg, #eef2f3 0%, #ffffff 100%);
+            position: relative;
+        }
+        .slide:nth-child(1) {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%) !important;
+            justify-content: flex-start !important;
+            padding-top: 60px;
+        }
+        .slide:nth-child(2) { background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%); }
+        .slide:nth-child(3) { background: linear-gradient(135deg, #ffffff 0%, #e1f5fe 100%); }
+        .slide:nth-child(4) { background: linear-gradient(135deg, #e8eaf6 0%, #ffffff 100%); }
+        .slide:nth-child(5) { background: linear-gradient(135deg, #ffffff 0%, #e3f2fd 100%); }
+        .slide:nth-child(6) { background: linear-gradient(135deg, #e1f5fe 0%, #ffffff 100%); }
+        .slide:nth-child(7) { background: linear-gradient(135deg, #ffffff 0%, #e8eaf6 100%); }
+        .slide:nth-child(8) { background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 100%); }
+        .slide:nth-child(9) { background: linear-gradient(135deg, #ffffff 0%, #e1f5fe 100%); }
+        .slide:nth-child(10) { background: linear-gradient(135deg, #e8eaf6 0%, #ffffff 100%); }
+        .slide:nth-child(11) { background: linear-gradient(135deg, #ffffff 0%, #e3f2fd 100%); }
+        
+        .slide-content {
+            overflow-y: auto;
+            padding-right: 15px;
+            height: 100%;
+        }
+        .slide-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide-content::-webkit-scrollbar-thumb {
+            background-color: #bbdefb;
+            border-radius: 10px;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: #1565c0;
+            text-align: justify;
+            margin-bottom: 20px;
+        }
+        .slide:nth-child(1) p {
+            color: #e3f2fd;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+        .image-container {
+            margin: 25px 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .image-placeholder {
+            width: 100%;
+            height: 220px;
+            background-color: rgba(21, 101, 192, 0.05);
+            border: 2px dashed #1e88e5;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #1565c0;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+        .image-caption {
+            font-size: 1.1rem;
+            color: #0d47a1;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-style: italic;
+        }
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 1px solid #bbdefb;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: #1565c0;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(21, 101, 192, 0.15);
+            z-index: 10;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        .nav-btn:hover {
+            background-color: #1565c0;
+            color: #ffffff;
+            border-color: #1565c0;
+        }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+        .disabled { opacity: 0; pointer-events: none; }
+        .progress-bar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: #bbdefb;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .dot.active {
+            background-color: #1565c0;
+            width: 20px;
+            border-radius: 4px;
+        }
+        .title-slide {
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            background-color: #ffffff;
+            border: 1px solid #bbdefb;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 100;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .music-btn.playing {
+            background-color: #1565c0;
+            color: #ffffff;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(21, 101, 192, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(21, 101, 192, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(21, 101, 192, 0); }
+        }
+        .slide-final {
+            background: linear-gradient(135deg, #ffffff 0%, #bbdefb 100%) !important;
+            justify-content: center !important;
+            align-items: center;
+            text-align: center;
+            animation: floatAnimation 4s ease-in-out infinite;
+        }
+        .final-logo-container {
+            width: 180px;
+            height: 180px;
+            background: white;
+            padding: 10px;
+            border-radius: 50%;
+            box-shadow: 0 15px 35px rgba(13, 71, 161, 0.2);
+            margin: 0 auto 25px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .final-logo-container img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .final-title {
+            font-size: 2.3rem;
+            color: #0d47a1;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .final-slogan {
+            font-size: 1.6rem;
+            color: #1e88e5;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        @keyframes floatAnimation {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* 📱 ĐOẠN CSS RESPONSIVE THẦN THÁNH CHO ĐIỆN THOẠI */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+                padding-bottom: 150px; /* Nhường chỗ cho khung nhạc dưới đáy màn hình */
+                align-items: flex-start;
+            }
+            .slider-container {
+                height: 75vh; /* Tự co giãn theo chiều cao màn hình đt */
+                border-radius: 15px;
+            }
+            .slide {
+                padding: 25px 20px 40px 20px; /* Thu nhỏ không gian viền */
+            }
+            .slide:nth-child(1) {
+                padding-top: 30px;
+            }
+            h1 {
+                font-size: 1.8rem !important; /* Hạ size chữ tiêu đề */
+            }
+            p {
+                font-size: 1.05rem !important; /* Hạ size chữ nội dung cho vừa điện thoại */
+                line-height: 1.6;
+                margin-bottom: 15px;
+            }
+            .slide:nth-child(1) p {
+                font-size: 1.1rem !important;
+            }
+            .nav-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            .prev-btn { left: 8px; }
+            .next-btn { right: 8px; }
+            .progress-bar {
+                bottom: 10px;
+            }
+            
+            /* Chuyển khối Spotify thành một banner cố định dính ở đáy màn hình điện thoại */
+            .spotify-box {
+                position: fixed !important;
+                top: auto !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                width: 100% !important;
+                border-radius: 12px 12px 0 0 !important;
+                box-shadow: 0 -4px 15px rgba(0,0,0,0.15) !important;
+                padding: 8px !important;
+            }
+            .spotify-box iframe {
+                height: 80px !important; /* Thu nhỏ khung nhạc lại một chút trên đt */
+            }
+            .spotify-text-box {
+                padding: 2px 4px !important;
+            }
+            
+            /* Fix hai ảnh học trực tuyến xếp hàng dọc trên điện thoại cho to rõ ràng */
+            .slide-content div[style*="display: flex"] {
+                flex-direction: column !important;
+                gap: 15px !important;
+            }
+            .final-logo-container {
+                width: 130px;
+                height: 130px;
+            }
+            .final-title {
+                font-size: 1.5rem;
+            }
+            .final-slogan {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="spotify-box" style="position: fixed; top: 20px; right: 20px; z-index: 100; width: 300px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px); border-radius: 12px; padding: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); box-sizing: border-box;">
+        <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/track/66v7AvDs5gZfmkJgFMMtHL?utm_source=generator&si=ada865ddf3ea47cc" width="100%" height="100" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy">
+        </iframe>
+        <div class="spotify-text-box" style="display: flex; align-items: center; width: 100%; animation: bounceChat 2s infinite; padding: 6px 4px 2px 4px; box-sizing: border-box;">
+            <span style="font-size: 1.4rem; margin-right: 8px; transform: scaleX(-1); display: inline-block; flex-shrink: 0;">🐱
+            </span>
+            <div style="font-size: 0.9rem; color: #0d47a1; font-weight: bold; line-height: 1.3; font-family: 'Times New Roman', Times, serif; text-shadow: 1px 1px 2px white;">
+                Anh Hải ơi! Anh hãy nhấn nút <span style="color: #1ed760;">Play (▶)</span> ở trên để vừa nghe nhạc vừa đọc thư nha! 🎵
+            </div>
+        </div>
+    </div>
+    <style>
+        @keyframes bounceChat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+    <style>
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+
+    <div class="slider-container" id="container">
+        <button class="nav-btn prev-btn disabled" id="prevBtn">❮</button>
+        <button class="nav-btn next-btn" id="nextBtn">❯</button>
+        <div class="slider-wrapper" id="sliderWrapper">
+            <div class="slide title-slide" style="text-align: center; justify-content: flex-start !important; padding-top: 50px; background: linear-gradient(135deg, #7ca9f4 0%, #ffdf7a 100%) !important;">
+                <h1 style="font-size: 3.2rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; color: #0a2558; font-weight: bold; text-shadow: 2px 2px 4px rgba(255,255,255,0.7);">
+                    TÂM THƯ GỬI BKTIN
+                </h1>
+                <p style="color: #1b4995; text-align: center; font-size: 1rem; margin-top: 0; margin-bottom: 5px; font-style: italic; font-weight: bold; text-shadow: 1px 1px 2px rgba(255,255,255,0.6);">
+                    (Bấm nút mũi tên để bắt đầu đọc)
+                </p>
+                <div style="width: 100%; max-width: 650px; aspect-ratio: 16 / 9; margin: 25px auto 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 8px 25px rgba(0,0,0,0.3); background-color: #f0f0f0;">
+                    <img src="anhlopgmn.png" onerror="this.src='anhlopgmn.png.png'" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Kính gửi anh Phạm Duy Hải - Người thầy dạy Tin siêu siêu vĩ đại của tụi em, của K01, của 2k8,</p>
+                    <p>Em là Thanh Thảo, Thảo Thanh - học sinh khóa 15 ngày siêu tốc của anh đây ạaa 🫶</p>  
+                    <p>Lời đầu tiên, cho em xin phép gửi lời cảm ơn vô cùng sâu sắc đến anh - người đã "cứu vớt" cuộc đời em với môn Tin trong kỳ thi Tốt nghiệp THPTQG 2026 vừa qua. Và em cũng xin phép "cảnh báo" trước là bức tâm thư này sẽ hơi dài một chút ạ, hihihi <333.</p>
+                    <div class="image-container">
+                        <img src="mck.jpg" alt="móc chìa khóa" onerror="this.src='mck.jpg.jpg'" style="border-radius: 15px; width: 100%; max-width: 300px; aspect-ratio: 1/1; object-fit: cover;">
+                    </div>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Em có thể tự tin và mạnh dạn khẳng định rằng bản thân mình đã dồn hết may mắn của nửa đầu năm 2026 để đổi lấy cơ hội gặp được anh - một cái duyên vừa bất ngờ vừa kỳ diệu. Em không được người khác giới thiệu, cũng chẳng chủ động tìm kiếm các nơi dạy Tin tốt nghiệp trong mấy group học Tin trên Facebook. Bỗng nhiên một buổi tối nọ, khi đang điên đầu tiếp nạp môn Tiếng Anh vì làm phần đọc hiểu mà không dịch nổi chữ nào, em quyết định hôm đấy sẽ “buông xuôi”, không học nghiêm túc nữa và rút điện thoại ra lướt (nghĩ lại thấy tội lỗi quá, giờ em tạch Anh rùi huhuhu...).</p>
+                    <p>Ngay trong sự bế tắc cùng cực ấy, định mệnh đã đưa lối cho em thấy phần đề xuất “Các trang bạn có thể quan tâm” (đại loại là thế) - thứ mà em chưa từng để tâm trước đây; và rồi, cái tên “BKTin” hiện lên ngay đầu tiên. Ban đầu, em chỉ tính bấm vào xem cho vui thôi chứ không hy vọng gì nhiều, bởi mục tiêu khi đó của em cũng chỉ là thi Tin trên trung bình để chống liệt thôi. Ai mà ngờ đâu, xem kỹ hơn chút nữa thì em thấy page BKTin tương tác khá cao, lượt người theo dõi cũng khá nhiều (có vẻ uy tín đếy); page đăng toàn câu hỏi hay, giải đáp bình luận một cách tỉ mỉ và chi tiết, lại còn vinh danh bao nhiêu học sinh có thành tích xuất sắc.</p>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <div class="image-container">
+                        <img src="15bst.jpg" alt="15 buổi siêu tốc" onerror="this.src='15bst.jpg.jpg'" style="border-radius: 15px; width: 100%; max-width: 300px; aspect-ratio: 1/1; object-fit: cover;">
+                    </div>
+                    <p>Đặc biệt nhất là khóa 15 buổi siêu tốc học phí siêu hạt dẻ mà kho tài liệu khổng lồ, chất lượng, và anh thầy thì siêu đẹp trai nữa (đẹp trai chắc chắn không lừa đảo, mà có lừa đảo thì... làm sao mà có được :vvv) =))) Thế là em bị thu hút ngay lập tức luôn khà khà khàaa !!!
+                    </p>
+                    <p>Để rồi, sự chú tâm mãnh liệt ấy khiến em nảy ngay ra suy nghĩ: “Việc gì chỉ thi chống liệt trong khi mình có thể nỗ lực và học hành có định hướng đến những ngày cuối cùng để đạt được kết quả cao hơn?”. Và thế là không chần chừ gì nữa, em nhắn tin cho page để đăng ký ngay lập tức luôn, chuyển học phí lẹ không suy nghĩ nhiều, tại lúc đấy vội lắm rồiiiii ehehe (quyết định đổi từ D01 sang X26 cũng bắt đầu từ đây luôn ạaa 🫶).
+                    </p>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Thú thật là em hơi ngại, nhưng ban đầu em hỏi bên anh có bảo mật thông tin học sinh không là do em sợ bị người quen bắt gặp mình học Tin ấy ạ ') Xung quanh em chẳng ai học cũng chẳng ai thi môn này, bạn bè em ai cũng ngạc nhiên vì em chọn thi môn Tin, còn nghĩ em con gái học không nổi nữa ạ. Ở trường em học thì chữ được chữ mất, điểm học bạ cũng chẳng cao; chưa kể em còn nổi loạn và cãi lời mẹ để chọn thi Tin thay vì Địa, đến mức bị mẹ cảnh cáo là thi không trên 6 điểm thì về chết với mẹ nữaaa ')))</p>                    
+                    <div class="image-container">
+                        <div class="image-container">
+                            <img src="dtt.jpg" alt="điểm thi thử" onerror="this.src='dtt.jpg.jpg'" style="width: 100%; max-width: 100%; height: auto; max-height: 220px; object-fit: contain; border-radius: 8px;">
+                        </div>
+                        <div class="image-caption">Điểm thi thử của em 😭</div>
+                    </div>
+                    <p>Ui thật sự lúc đó em áp lực lắm luôn, vì thi thử đề của Sở Đà Nẵng em chỉ được có 5 điểm à anh, trong khi Địa lại được tận 6 điểm =))) (mà cũng do em ăn hên bịa công thức nên Địa mới được thế, chứ thi thật là toang chắc). Thành ra thời gian đầu, em chỉ muốn giấu nhẹm việc mình học Tin đi thôi.</p>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <div style="display: flex; align-items: center; gap: 30px; width: 100%; max-width: 850px; margin: 0 auto;">
+                        <div style="flex: 1;">
+                            <p>Thế nhưng, sau khi vào nhóm, được học hỏi và trao đổi bài tập cùng các bạn, từ một đứa khách sáo, mỗi lần hỏi bài là viết dài như sớ, em đã có thể mở lòng, thoải mái và thân thiện hơn với mọi người. Hơn nữa, sự quan tâm cùng những lời giải đáp vô cùng chi tiết, tận tình của anh Hải và các bạn đã tiếp thêm cho em một động lực học tập to lớn đến kinh ngạc. Em cày Tin nhiều hơn, giải đề miệt mài hơn, rồi bắt đầu quen dạng bài; từ lúc nào không hay môn Tin đã trở nên nhẹ nhàng hơn rất nhiều với em.</p>
+                        </div>
+                        <div style="flex: 1; display: flex; justify-content: center;">
+                            <img src="md.jpg" alt="mở đầu" onerror="this.src='md.jpg.jpg'" style="border-radius: 15px; width: 100%; max-width: 350px; height: auto; object-fit: cover;">
+                        </div>
+                    </div>
+                    <p>Đặc biệt là từ lúc tham gia lớp học online, được nghe trực tiếp anh giảng bài, em mới hoàn toàn chắc chắn rằng lựa chọn của mình là hoàn toàn đúng đắn, mắt nhìn người của em quá chuẩn luôn ehehe >< Em được tương tác với các bạn, được trả lời câu hỏi, có những lúc mừng rỡ muốn đập bàn vì làm đúng, nhưng cũng có khi quê vicieo vì comment câu trả lời sai -))) Song, từng buổi học, từng đoạn chat, từng kỷ niệm ấy sẽ luôn khắc sâu trong tim em; sẽ chẳng thể nào em quên được quên được những ngày tháng nhiệt huyết hè 26 cùng BKTin. Vì vậy, bây giờ, em không còn muốn giấu giếm gì nữa. Em muốn dõng dạc khoe với tất cả mọi người rằng mình đã được học một người thầy rất tuyệt vời, người đã làm môn Tin trở nên nhẹ nhàng hơn bao giờ hết. Nguyện seeding cho anh Hải cùng BKTin suốt đời ạaa 🫶🫶🫶</p>
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 30px; width: 100%; max-width: 850px; margin: 0 auto; padding: 10px 0;">
+                        <div style="flex: 1; display: flex; justify-content: center;">
+                            <img src="honl1.jpg" alt="học online 1" onerror="this.src='honl1.jpg.jpg'" style="border-radius: 15px; width: 100%; max-width: 350px; height: auto; object-fit: cover;">
+                        </div>
+                        <div style="flex: 1; display: flex; justify-content: center;">
+                            <img src="honl2.jpg" alt="học online 2" onerror="this.src='honl2.jpg.jpg'" style="border-radius: 15px; width: 100%; max-width: 350px; height: auto; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Trong tâm thư này, em muốn dành lời tri ân và cảm ơn sâu sắc nhất đến anh Hải. Anh đã cứu vớt em từ một con bé mất gốc, từ một đứa chỉ mong thi chống liệt với âm vô cực ý chí, trở thành một người có thể chạm tay vào mức điểm mà trước đây em chưa bao giờ dám mơ đến. Em chỉ mới bắt đầu học Tin vỏn vẹn một tháng trước ngày thi, mục tiêu duy nhất lúc đó của em chỉ là làm sao được trên 6 điểm để không bị mẹ la rầy nữa. Thật sự khi ngồi trong phòng thi, em đã rất hoảng vì câu đúng sai nào em cũng bị bí một ý, có câu còn bí tận hai ý, tất cả cũng vì em bị hổng kiến thức lý thuyết nhiều quá, học không kịp không nổi luôn ạ huhuhu 😭😭😭.</p>
+                    <p>Song, khi dò đáp án và biết mình được 7,5 điểm - một con số có thể đối với anh là chưa quá cao, chưa quá xuất sắc; nhưng đối với em và cả gia đình, đây là một con điểm vô cùng thần kỳ và đáng để ăn mừng. Mẹ em chưa bao giờ hy vọng vào việc em tự đi kiếm chỗ học để đạt điểm 7+ ở một môn thi hoàn toàn mới, một môn mà tụi em chưa hề có bất kỳ kinh nghiệm hay lời khuyên đi trước nào. Vì thế, con điểm 7,5 này đã xóa tan mọi hoài nghi của mẹ, cũng như đập tan sự tự ti trong em về chính năng lực của bản thân mình.</p>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Hành trình từ 5,5 lên 7,5 đối với em không hề dễ dàng, nếu không muốn nói là quá đỗi gian nan. Em viết những dòng này không phải để kể khổ, mà em chỉ muốn nói với anh một lời cảm ơn thật chân thành và sâu sắc từ tận đáy lòng. Nhờ có anh, em mới có thể vượt qua giới hạn của chính mình, và phần nào đó chứng minh cho mọi người thấy rằng môn Tin không quá đáng sợ như định kiến ngoài kia. Tuy điểm số của em không chói lọi như các bạn khác, nhưng em vẫn vô cùng tự hào vì mình đã kiên trì đến giây phút cuối cùng. Và điều làm em xúc động hơn cả là đã may mắn được gặp và học một người thầy tận tâm, luôn bao dung, tận tụy và trân trọng từng nỗ lực nhỏ bé của học sinh như anh.
+                    </p>
+                    <div class="image-container">
+                        <div class="image-container">
+                            <img src="zalo.png" alt="Zalo" onerror="this.src='zalo.png.png'" style="width: 100%; max-width: 100%; height: auto; max-height: 400px; object-fit: contain; border-radius: 8px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 30px; width: 100%; max-width: 850px; margin: 0 auto; padding: 10px 0;">
+                        <div style="flex: 1; display: flex; justify-content: center;">
+                            <img src="bia.png" alt="bìa BKT" onerror="this.src='bia.png.png'" style="border-radius: 15px; width: 100%; max-width: 550px; height: auto; object-fit: cover;">
+                        </div>
+                    </div>
+                    <p>Cũng nhân dịp này, em cũng muốn gửi lời cảm ơn đến chị Mai - admin vô cùng xinh đẹp, nhẹ nhàng, giọng siêu hay, nói chuyện duyên dáng và design rất rất đỉnh của BKTin. Chính những bức ảnh đầy tính thẩm mỹ và nghệ thuật do chị Mai des đăng trên page đã góp công lớn trong việc củng cố niềm tin của em dành cho BKTin, cũng như thu hút và khơi dậy sự hứng thú, ham học cho những bạn học sinh khác khi vô tình ghé ngang qua page.
+                    </p>
+                    <p>Lý do em tin tưởng giao dịch với anh Hải ngay lập tức một phần cũng vì em nghĩ rằng nếu người ta lừa đảo thì sẽ chẳng tốn nhiều công sức ngồi des ảnh đẹp long lanh đến thế này đâuuu ehehe 😆. Nên là em cảm ơn chị Mai nhiều nhiều lắmmm, nhờ những “tác phẩm” xinh xắn của chị mà em đã không bỏ lỡ một nơi học Tin chất lượng như thế này ạaa 💖💖💖.
+                    </p>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Bên cạnh những niềm vui có được, em cũng hiểu rất rõ một thực tế rằng: Ở thời điểm hiện tại, cả anh Hải và chị Mai đều đang phải gánh vác trên vai rất nhiều trọng trách cùng khối lượng công việc khổng lồ; từ việc lên bài giảng, quản lý lớp học cho đến vận hành hệ thống,...; trong khi đội ngũ phụ trách soạn đề, làm đáp án hay duy trì website của BKTin vẫn còn khá ít nhân sự đảm nhận. Chính vì khối lượng công việc quá tải như vậy, việc đề thi hay file đáp án đôi lúc xuất hiện vài lỗi chính tả hoặc sai sót, chưa hoàn thiện 100% là điều hoàn toàn có thể cảm thông được.</p>
+                    <div class="image-container">
+                        <div class="image-container">
+                            <img src="sda.png" alt="sai đáp án" onerror="this.src='sda.png.png'" style="border-radius: 15px; width: 100%; max-width: 400px; height: auto; object-fit: cover;">
+                        </div>
+                    </div>
+                    <p>Song, em mong rằng anh chị sẽ không vì những áp lực và khó khăn, thử thách trước mắt ấy mà nản lòng hay chùn bước. Thay vào đó, em hy vọng rằng anh chị sẽ luôn giữ vững ngọn lửa nhiệt huyết cùng đam mê nghề nghiệp cháy bỏng để tiếp tục kiên trì, vững tay chèo lái, vận hành hệ thống BKTin ngày một mượt mà hơn, cũng như xây dựng các nền tảng mạng xã hội ngày càng phát triển hơn. Mong rằng BKTin sẽ luôn là nơi khai sinh ra những bài giảng tâm huyết, những bộ đề chất lượng, chuẩn chỉnh kiến thức để khơi dậy cảm hứng và truyền lửa cho các lứa học trò mai sau; từ đó “trình làng” thêm nhiều tài năng, nhiều gương mặt đầy triển vọng cho bộ môn Tin học nhéee 😋😋💖💖</p>
+                    <p>Và một điều cực kỳ đặc biệt, em rất mong chờ ngày anh Hải hoàn thành tấm bằng hai Sư phạm để chính thức đứng vào hàng ngũ của những người đưa đò thực thụ như cô Mai Phương dạy Anh, cô Sương Mai dạy Văn, hay thầy Đức dạy Toán. Với một người có lối truyền đạt kiến thức dễ hiểu, cuốn hút và gần gũi với học sinh như anh, tấm bằng ấy sẽ là một bệ phóng vô cùng hoàn hảo. Từ bước đệm vững chắc đó, anh hãy tự tin bước ra biển lớn và var thẳng với mọi đối thủ trên thị trường anh nhé, tụi em luôn ở sau lưng ủng hộ anh ạaa 🧏‍♂️🧏‍♂️🧏‍♂️ Em cũng mong rằng anh Hải sẽ có đủ sức mạnh để ra 1 năm 100 đề tinh hoa nha ạaa, chúc mừng các khóa sau anh nhéee 🤸🏻‍♂️🤸🏻‍♂️🤸🏻‍♂️🔥🔥🔥</p>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <p>Lời sau cuối, em xin phép được gửi tới anh Hải và chị Mai lời chúc sức khỏe, vui vẻ, hạnh phúc và luôn dồi dào năng lượng để tiếp tục chèo lái con thuyền BKTin ngày càng bay cao, bay xa hơn nữa. Kỳ thi Tốt nghiệp THPTQG năm 2026 đã chính thức khép lại, hành trình của em với môn Tin có lẽ cũng sẽ tạm dừng tại đây; nhưng những kỷ niệm, những buổi học online rộn rã tiếng cười và cả sự tận tâm của anh chị sẽ luôn là những mảnh ghép thanh xuân rực rỡ mà em mãi khắc cốt ghi tâm. Cảm ơn anh, cảm ơn chị, cảm ơn BKTin vì đã xuất hiện trong những ngày tháng áp lực nhất của tuổi 18, để rồi biến nó trở thành một mùa hè vô cùng đáng nhớ. BKTin mãi đỉnh, mãi đỉnh, mãi đỉnh !!!</p>
+                    <div class="image-container">
+                        <div class="image-container">
+                            <img src="recap.jpg" alt="recap" onerror="this.src='recap.jpg.jpg'" style="border-radius: 15px; width: 100%; max-width: 400px; height: auto; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="slide slide-final">
+                <div class="final-logo-container">
+                    <img src="bkt.jpg" alt="Logo BKTin" onerror="this.src='bkt.jpg.jpg'" style="width: 100%; height: 100%; object-fit: contain; border-radius: 50%;">
+                </div>
+                <h2 class="final-title">CẢM ƠN ANH HẢI & BKTIN!</h2>
+                <p style="text-align: center; color: #0d47a1; font-style: italic;">Vì một hành trình rực rỡ và những kỷ niệm khó quên 💖</p>
+                <div style="margin-top: 20px;" class="final-slogan">BKTIN MÃI ĐỈNH!!!</div>
+                <div style="margin-top: 30px; font-weight: bold; color: #1565c0;">From K01 - 2k8 with love❤️</div>
+            </div>
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const wrapper = document.getElementById('sliderWrapper');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+        const musicBtn = document.getElementById('musicBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        const slides = document.querySelectorAll('.slide');        
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+        
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (i === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => goToSlide(i));
+            progressBar.appendChild(dot);
+        }
+        const dots = document.querySelectorAll('.dot');
+        
+        function updateSlider() {
+            // Đã đổi sang dùng container.offsetWidth để tính toán độ rộng chuẩn xác trên mọi màn hình
+            const slideWidth = container.offsetWidth;
+            wrapper.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+            
+            if (currentIndex === 0) {
+                prevBtn.classList.add('disabled');
+            } else {
+                prevBtn.classList.remove('disabled');
+            }
+            if (currentIndex === totalSlides - 1) {
+                nextBtn.classList.add('disabled');
+            } else {
+                nextBtn.classList.remove('disabled');
+            }
+            dots.forEach((dot, index) => {
+                if (index === currentIndex) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+        
+        function goToSlide(index) {
+            currentIndex = index;
+            updateSlider();
+        }
+        
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentIndex < totalSlides - 1) {
+                currentIndex++;
+                updateSlider();
+            }
+        });
+        
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateSlider();
+            }
+        });
+        
+        container.addEventListener('click', () => {
+            if (currentIndex < totalSlides - 1) {
+                currentIndex++;
+                updateSlider();
+            }
+        });
+
+        // Tự động căn chỉnh lại slide khi xoay màn hình điện thoại hoặc thay đổi kích thước trình duyệt
+        window.addEventListener('resize', updateSlider);
+
+        function playMusic() {
+            if(bgMusic) {
+                bgMusic.play().then(() => {
+                    if(musicBtn) musicBtn.classList.add('playing');
+                    document.removeEventListener('click', playMusic);
+                    document.removeEventListener('keydown', playMusic);
+                }).catch(error => {
+                    console.log("Chờ người dùng click để phát nhạc...");
+                });
+            }
+        }
+        document.addEventListener('click', playMusic);
+        document.addEventListener('keydown', playMusic);
+        
+        if(musicBtn && bgMusic) {
+            musicBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); 
+                if (bgMusic.paused) {
+                    bgMusic.play();
+                    musicBtn.classList.add('playing');
+                } else {
+                    bgMusic.pause();
+                    musicBtn.classList.remove('playing');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
